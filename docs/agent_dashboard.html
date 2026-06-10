@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous AI Agent Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f1f5f9; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .state-active { border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); transform: scale(1.05); }
+        .state-complete { border-color: #10b981; color: #10b981; }
+        .pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight text-white">AI Agent Control Center</h1>
+                <p class="text-slate-400 mt-1">Hybrid Rule-Based & LLM Intelligence Dashboard</p>
+            </div>
+            <div class="flex gap-3">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-blue-500 pulse"></span> SIMULATION MODE
+                </span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">v2.0.0-academic</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-12 gap-8">
+            <!-- Sidebar: Scenarios -->
+            <aside class="col-span-12 lg:col-span-3 space-y-4">
+                <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-2">Test Scenarios</h2>
+                
+                <button onclick="runSimulation('valid')" class="w-full text-left p-4 rounded-xl glass hover:bg-slate-800 transition-all group border-l-4 border-l-transparent hover:border-l-blue-500 active:scale-95">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="calendar-check" class="text-blue-400 w-5 h-5"></i>
+                        <span class="font-medium">Valid Invite</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Rule Engine PASS -> LLM Extracts details + Participants.</p>
+                </button>
+
+                <button onclick="runSimulation('regular')" class="w-full text-left p-4 rounded-xl glass hover:bg-slate-800 transition-all group border-l-4 border-l-transparent hover:border-l-slate-500 active:scale-95">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="mail-x" class="text-slate-400 w-5 h-5"></i>
+                        <span class="font-medium">Regular Email</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Rule Engine FAIL -> Bypasses LLM (Token Saving).</p>
+                </button>
+
+                <button onclick="runSimulation('incomplete')" class="w-full text-left p-4 rounded-xl glass hover:bg-slate-800 transition-all group border-l-4 border-l-transparent hover:border-l-amber-500 active:scale-95">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="help-circle" class="text-amber-400 w-5 h-5"></i>
+                        <span class="font-medium">Missing Metadata</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Rule PASS -> LLM finds missing time -> Clarification.</p>
+                </button>
+
+                <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/10 mt-8">
+                    <h3 class="text-xs font-bold text-blue-400 uppercase mb-2">Academic Compliance</h3>
+                    <p class="text-[10px] leading-relaxed text-slate-400">
+                        Satisfies requirements for <strong>Hybrid Classification</strong> (Rules + LLM) and <strong>Participant Extraction</strong>.
+                    </p>
+                </div>
+            </aside>
+
+            <!-- Main Panel: State Machine -->
+            <main class="col-span-12 lg:col-span-9 space-y-8">
+                <!-- Pipeline Visualization -->
+                <section class="glass rounded-2xl p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <i data-lucide="workflow" class="w-32 h-32"></i>
+                    </div>
+                    <h2 class="text-sm font-semibold text-slate-400 mb-8 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4"></i> HYBRID PIPELINE
+                    </h2>
+                    
+                    <div class="flex justify-between items-center relative z-10 px-2 md:px-4">
+                        <!-- Step 1: Ingestion -->
+                        <div id="step-ingestion" class="flex flex-col items-center gap-2 transition-all duration-500">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-full glass flex items-center justify-center border-2 border-slate-700 bg-slate-900/50">
+                                <i data-lucide="inbox" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[9px] md:text-xs font-medium uppercase text-slate-500">Ingestion</span>
+                        </div>
+                        
+                        <div class="flex-1 h-px bg-slate-700 mx-1"></div>
+
+                        <!-- Step 2: Rules -->
+                        <div id="step-rules" class="flex flex-col items-center gap-2 transition-all duration-500">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-full glass flex items-center justify-center border-2 border-slate-700 bg-slate-900/50">
+                                <i data-lucide="filter" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[9px] md:text-xs font-medium uppercase text-slate-500">Rules</span>
+                        </div>
+                        
+                        <div class="flex-1 h-px bg-slate-700 mx-1"></div>
+                        
+                        <!-- Step 3: Intelligence -->
+                        <div id="step-intelligence" class="flex flex-col items-center gap-2 transition-all duration-500">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-full glass flex items-center justify-center border-2 border-slate-700 bg-slate-900/50">
+                                <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[9px] md:text-xs font-medium uppercase text-slate-500">Intelligence</span>
+                        </div>
+                        
+                        <div class="flex-1 h-px bg-slate-700 mx-1"></div>
+                        
+                        <!-- Step 4: Validation -->
+                        <div id="step-validation" class="flex flex-col items-center gap-2 transition-all duration-500">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-full glass flex items-center justify-center border-2 border-slate-700 bg-slate-900/50">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[9px] md:text-xs font-medium uppercase text-slate-500">Validation</span>
+                        </div>
+                        
+                        <div class="flex-1 h-px bg-slate-700 mx-1"></div>
+                        
+                        <!-- Step 5: Action -->
+                        <div id="step-action" class="flex flex-col items-center gap-2 transition-all duration-500">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-full glass flex items-center justify-center border-2 border-slate-700 bg-slate-900/50">
+                                <i data-lucide="send" class="w-5 h-5"></i>
+                            </div>
+                            <span class="text-[9px] md:text-xs font-medium uppercase text-slate-500">Action</span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Simulation Logs -->
+                    <section class="glass rounded-2xl p-6 h-[400px] flex flex-col">
+                        <h2 class="text-sm font-semibold text-slate-400 mb-4 flex items-center gap-2">
+                            <i data-lucide="terminal" class="w-4 h-4"></i> AGENT.LOG
+                        </h2>
+                        <div id="logs" class="flex-1 overflow-y-auto font-mono text-[10px] md:text-xs space-y-2 text-slate-300 pr-2 custom-scrollbar">
+                            <div class="text-slate-500 italic">Awaiting simulation trigger...</div>
+                        </div>
+                    </section>
+
+                    <!-- System Verdict -->
+                    <section class="glass rounded-2xl p-6 flex flex-col min-h-[400px]">
+                        <h2 class="text-sm font-semibold text-slate-400 mb-4 flex items-center gap-2">
+                            <i data-lucide="file-json" class="w-4 h-4"></i> SYSTEM VERDICT
+                        </h2>
+                        <div id="verdict-container" class="flex-1 flex flex-col justify-center items-center text-center p-4 border-2 border-dashed border-slate-800 rounded-xl transition-all duration-700">
+                            <div id="verdict-icon" class="mb-4 text-slate-700">
+                                <i data-lucide="package-search" class="w-16 h-16"></i>
+                            </div>
+                            <div id="verdict-title" class="text-slate-500 font-semibold mb-2">No Active Process</div>
+                            <p id="verdict-desc" class="text-xs text-slate-600 mb-4 px-4">Select a scenario from the sidebar.</p>
+                            
+                            <div id="json-block" class="hidden w-full">
+                                <div class="text-[10px] text-left text-slate-500 font-mono mb-1 uppercase px-1">Hybrid Extraction Data:</div>
+                                <pre id="verdict-json" class="text-[10px] text-left w-full bg-slate-900/80 p-3 rounded-lg border border-slate-700 overflow-x-auto text-blue-300"></pre>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const scenarios = {
+            valid: {
+                title: "Board Meeting Invite",
+                email: "Subject: Board Sync \nFrom: ceo@venture.com \nBody: Let's meet with Mark and Sarah this Friday at 2 PM in the board room.",
+                json: { 
+                    "is_meeting_invite": true, 
+                    "subject": "Board Sync", 
+                    "date": "2026-06-12", 
+                    "time": "14:00", 
+                    "location": "Board Room",
+                    "participants": ["ceo@venture.com", "Mark", "Sarah"]
+                },
+                verdict: "Meeting Scheduled",
+                verdictDesc: "Slot free. Attendees included in Calendar event.",
+                verdictIcon: "calendar-check",
+                verdictColor: "text-emerald-500",
+                verdictBorder: "border-emerald-500/30"
+            },
+            regular: {
+                title: "Spam Email",
+                email: "Subject: Best Deals \nFrom: promo@store.com \nBody: Check out our new summer collection and save 20% on all items!",
+                json: { 
+                    "is_meeting_invite": false, 
+                    "subject": null, 
+                    "date": null, 
+                    "time": null, 
+                    "location": null,
+                    "participants": []
+                },
+                verdict: "Regular Email",
+                verdictDesc: "Rule Engine: No keywords found. Bypassed Gemini.",
+                verdictIcon: "filter-x",
+                verdictColor: "text-slate-500",
+                verdictBorder: "border-slate-700"
+            },
+            incomplete: {
+                title: "Missing Date Sync",
+                email: "Subject: Quick Sync \nFrom: dev@team.io \nBody: Hey, can we sync at 3 PM today to discuss the bug? I'm not sure which day works best.",
+                json: { 
+                    "is_meeting_invite": true, 
+                    "subject": "Bug Sync", 
+                    "date": null, 
+                    "time": "15:00", 
+                    "location": "Zoom",
+                    "participants": ["dev@team.io"]
+                },
+                verdict: "Clarification Sent",
+                verdictDesc: "Missing date. Autonomously drafted clarification inquiry.",
+                verdictIcon: "message-square-dashed",
+                verdictColor: "text-amber-500",
+                verdictBorder: "border-amber-500/30"
+            }
+        };
+
+        let isRunning = false;
+
+        async function runSimulation(type) {
+            if (isRunning) return;
+            isRunning = true;
+
+            const data = scenarios[type];
+            const logs = document.getElementById('logs');
+            const steps = ['ingestion', 'rules', 'intelligence', 'validation', 'action'];
+            
+            logs.innerHTML = '';
+            steps.forEach(s => {
+                const el = document.getElementById(`step-${s}`);
+                el.classList.remove('state-active', 'state-complete');
+                el.querySelector('div').classList.remove('border-blue-500', 'border-emerald-500', 'text-blue-400', 'text-emerald-400');
+                el.querySelector('span').classList.remove('text-blue-400', 'text-emerald-400');
+            });
+            document.getElementById('json-block').classList.add('hidden');
+            document.getElementById('verdict-title').innerText = 'Initializing...';
+            document.getElementById('verdict-desc').innerText = `Refining: ${data.title}`;
+            document.getElementById('verdict-container').className = 'flex-1 flex flex-col justify-center items-center text-center p-4 border-2 border-dashed border-slate-800 rounded-xl transition-all duration-700';
+
+            const addLog = (msg, color = 'text-slate-300') => {
+                const div = document.createElement('div');
+                div.className = `${color} border-l-2 border-slate-800 pl-2 py-0.5`;
+                div.innerHTML = `<span class="text-slate-600 font-mono">[${new Date().toLocaleTimeString([], {hour12: false})}]</span> ${msg}`;
+                logs.appendChild(div);
+                logs.scrollTop = logs.scrollHeight;
+            };
+
+            const activateStep = (id, active = true) => {
+                const el = document.getElementById(`step-${id}`);
+                if (active) {
+                    el.classList.add('state-active');
+                    el.querySelector('div').classList.add('border-blue-500', 'text-blue-400');
+                    el.querySelector('span').classList.add('text-blue-400');
+                } else {
+                    el.classList.remove('state-active');
+                    el.classList.add('state-complete');
+                    el.querySelector('div').classList.replace('border-blue-500', 'border-emerald-500');
+                    el.querySelector('div').classList.replace('text-blue-400', 'text-emerald-400');
+                    el.querySelector('span').classList.replace('text-blue-400', 'text-emerald-400');
+                }
+            };
+
+            // Phase 1: Ingestion
+            activateStep('ingestion');
+            addLog("PHASE 1: GMAIL_SCAN", "text-blue-400 font-bold");
+            addLog("Query: <span class='text-amber-300'>newer_than:2d</span>");
+            await new Promise(r => setTimeout(r, 600));
+            activateStep('ingestion', false);
+
+            // Phase 2: Rules
+            activateStep('rules');
+            addLog("PHASE 2: RULE_ENGINE", "text-blue-400 font-bold");
+            await new Promise(r => setTimeout(r, 500));
+            if (type === 'regular') {
+                addLog("<span class='text-red-400'>No keywords found!</span> Classification: Regular.");
+                activateStep('rules', false);
+                // Skip Intelligence and Validation
+            } else {
+                addLog("Keywords found: <span class='text-emerald-400'>'meet', 'Friday'</span>. Proceding.");
+                activateStep('rules', false);
+
+                // Phase 3: Intelligence
+                activateStep('intelligence');
+                addLog("PHASE 3: GEMINI_2.0_FLASH", "text-blue-400 font-bold");
+                await new Promise(r => setTimeout(r, 1000));
+                addLog("Extracted <span class='text-purple-300'>Participants</span> and Scheduling data.");
+                activateStep('intelligence', false);
+
+                // Phase 4: Validation
+                activateStep('validation');
+                addLog("PHASE 4: CALENDAR_VALIDATION", "text-blue-400 font-bold");
+                await new Promise(r => setTimeout(r, 800));
+                activateStep('validation', false);
+            }
+
+            // Phase 5: Action
+            activateStep('action');
+            addLog("PHASE 5: AUTONOMOUS_ACTION", "text-blue-400 font-bold");
+            await new Promise(r => setTimeout(r, 800));
+            activateStep('action', false);
+
+            // Verdict
+            const vContainer = document.getElementById('verdict-container');
+            const vIcon = document.getElementById('verdict-icon');
+            const vTitle = document.getElementById('verdict-title');
+            const vDesc = document.getElementById('verdict-desc');
+            const vJson = document.getElementById('verdict-json');
+            const jsonBlock = document.getElementById('json-block');
+
+            vContainer.className = `flex-1 flex flex-col justify-start items-center text-center p-6 border-2 border-solid rounded-xl transition-all duration-700 glass ${data.verdictBorder}`;
+            vIcon.innerHTML = `<i data-lucide="${data.verdictIcon}" class="w-16 h-16"></i>`;
+            vIcon.className = `mb-4 ${data.verdictColor} drop-shadow-[0_0_10px_rgba(0,0,0,0.5)]`;
+            vTitle.innerText = data.verdict;
+            vTitle.className = `font-bold text-xl mb-1 ${data.verdictColor}`;
+            vDesc.innerText = data.verdictDesc;
+            vDesc.className = "text-xs text-slate-400 mb-6 px-4";
+            
+            vJson.innerText = JSON.stringify(data.json, null, 2);
+            jsonBlock.classList.remove('hidden');
+            
+            lucide.createIcons();
+            isRunning = false;
+        }
+    </script>
+</body>
+</html>
